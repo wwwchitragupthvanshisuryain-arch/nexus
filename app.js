@@ -1,6 +1,8 @@
 var $=function(s){return document.querySelector(s)};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 var TODAY="2026-12-17";
+var LOGO='<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#c8f31d"/><path d="M14 35V13l20 22V13" fill="none" stroke="#0b0b0b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var ICON={dash:"📊",emps:"👥",leaves:"🗓️",att:"⏱️",perf:"⭐",rec:"🎯",pay:"💰",ann:"📣",rep:"📈",eatt:"⏱️",eleave:"🗓️",epay:"💰",eprof:"👤",help:"❓"};
 var db={
 emps:[
 {id:"E1001",name:"Akhil Sharma",dept:"Production",role:"Assembly Technician",pw:"emp123",bal:{Casual:8,Sick:6,Paid:12},sal:42000,rating:4,goal:"Cut line rework by 10%",prog:60,email:"akhil@tjcars.in"},
@@ -31,7 +33,7 @@ function nowT(){var d=new Date();return ("0"+d.getHours()).slice(-2)+":"+("0"+d.
 /* ---------- login ---------- */
 function loginView(){
 var emp_=S.kind==="emp";
-$("#root").innerHTML='<div class="login"><section class="hero"><div><h3 style="color:var(--acc);font-size:22px">TJ Cars Automotives</h3><h1>HR<br>Nexus</h1><p>One secure place for attendance, leave, payslips, performance and hiring. Each person sees only what their role needs.</p></div><ul><li>Employees: self-service in a few taps</li><li>HR staff: approvals, records and reports</li><li>Role-based access on every screen</li></ul></section>'+
+$("#root").innerHTML='<div class="login"><section class="hero"><div><div class="logo-lg">'+LOGO+'</div><h3 style="color:var(--acc);font-size:22px">TJ Cars Automotives</h3><h1>HR<br>Nexus</h1><p>One secure place for attendance, leave, payslips, performance and hiring. Each person sees only what their role needs.</p></div><ul><li>Employees: self-service in a few taps</li><li>HR staff: approvals, records and reports</li><li>Role-based access on every screen</li></ul></section>'+
 '<section class="lbox"><div class="lcard"><h2 style="font-size:34px">Sign in</h2><div class="tabs" role="tablist"><button id="t1" role="tab" aria-selected="'+emp_+'" class="'+(emp_?"on":"")+'">Employee login</button><button id="t2" role="tab" aria-selected="'+!emp_+'" class="'+(!emp_?"on":"")+'">HR staff login</button></div>'+
 '<label for="uid">'+(emp_?"Employee ID":"HR username")+'</label><input id="uid" autocomplete="username"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password"><div class="err" id="err"></div><button class="btn" id="go" style="width:100%;margin-top:6px">Sign in</button>'+
 '<p style="color:var(--mute);font-size:13px;margin-top:16px">Demo accounts (tap to fill):</p><div class="chips">'+
@@ -54,8 +56,8 @@ function render(){
 if(!S.user){loginView();return}
 var pages=allowed();
 var mine=db.notifs.filter(function(n){return n.to===(isEmp()?S.user.id:"hr")});
-$("#root").innerHTML='<div class="app"><nav class="side"><h2>HR Nexus</h2><small>'+(isEmp()?"Employee portal":esc(S.user.role))+'</small>'+
-pages.map(function(p){return '<button data-p="'+p+'" class="'+(S.page===p?"on":"")+'"'+(S.page===p?' aria-current="page"':"")+'>'+NAMES[p]+'</button>'}).join("")+'</nav>'+
+$("#root").innerHTML='<div class="app"><nav class="side"><div class="brand">'+LOGO+'<h2>HR Nexus</h2></div><small>'+(isEmp()?"Employee portal":esc(S.user.role))+'</small>'+
+pages.map(function(p){return '<button data-p="'+p+'" class="'+(S.page===p?"on":"")+'"'+(S.page===p?' aria-current="page"':"")+'><span class="ic">'+ICON[p]+'</span>'+NAMES[p]+'</button>'}).join("")+'</nav>'+
 '<main class="main"><div class="top"><h2>'+NAMES[S.page]+'</h2><div class="row">'+(!isEmp()&&S.user.role==="HR Manager"?'<button class="btn g s" id="rs">Reset demo</button>':"")+'<button class="btn g s" id="th">Theme</button><button class="btn g s" id="bell" aria-expanded="'+S.np+'">Alerts ('+mine.filter(function(n){return!n.r}).length+')</button><span>'+esc(S.user.name)+'</span><button class="btn s" id="out">Sign out</button></div>'+
 (S.np?'<div class="card panel"><h3>Notifications</h3>'+(mine.some(function(n){return!n.r})?'<button class="btn g s" id="mr">Mark all read</button>':"")+(mine.length?mine.slice(0,6).map(function(n){return '<p style="margin:6px 0;font-size:13px;font-weight:'+(n.r?400:700)+'">'+esc(n.x)+'</p>'}).join(""):"<p>You’re all caught up.</p>")+'</div>':"")+'</div><div id="view"></div></main></div>';
 document.querySelectorAll(".side button").forEach(function(b){b.onclick=function(){S.page=b.dataset.p;S.q="";history.replaceState(null,"","#"+S.page);render()}});
@@ -66,7 +68,7 @@ if($("#rs"))$("#rs").onclick=function(){if(confirm("Reset all demo data to its s
 $("#th").onclick=function(){var r=document.documentElement,d=r.dataset.theme==="dark"||(!r.dataset.theme&&matchMedia("(prefers-color-scheme:dark)").matches);r.dataset.theme=d?"light":"dark";try{localStorage.setItem("hrn_t",r.dataset.theme)}catch(e){}};
 var v=V[S.page];$("#view").innerHTML=v();if(AFTER[S.page])AFTER[S.page]()}
 
-function kpi(n,l){return '<div class="card kpi"><b>'+n+'</b><span>'+l+'</span></div>'}
+function kpi(n,l,ic,t){return '<div class="card kpi">'+(ic?'<i class="kic '+(t||"")+'">'+ic+'</i>':"")+'<b>'+n+'</b><span>'+l+'</span></div>'}
 function bars(items,max){return items.map(function(i){return '<div class="bl"><span>'+esc(i[0])+'</span><div class="bar"><i style="width:'+Math.round(i[1]/max*100)+'%"></i></div><b>'+i[1]+'</b></div>'}).join("")}
 function annList(){return db.ann.map(function(a){return '<div style="margin-bottom:10px"><b>'+esc(a.t)+'</b> <small style="color:var(--mute)">'+a.d+'</small><div>'+esc(a.b)+'</div></div>'}).join("")}
 function leaveRows(list,hr){return '<div class="tw"><table><tr><th>'+(hr?"Employee</th><th>":"")+'Type</th><th>Dates</th><th>Days</th><th>Reason</th><th>Status</th>'+(hr?"<th></th>":"")+'</tr>'+
@@ -80,14 +82,31 @@ notify(l.emp,"Your "+l.type.toLowerCase()+" leave ("+l.from+") was "+l.status.to
 function csv(name,rows){var t=rows.map(function(x){return x.map(function(c){c=String(c);if(/^[=+\-@]/.test(c))c="'"+c;return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(",")}).join("\n");var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},500)}
 var V={},AFTER={};
 V.dash=function(){
-if(isEmp()){var e=S.user,a=db.att[e.id]||{},my=db.leaves.filter(function(l){return l.emp===e.id});
-return '<div class="grid">'+kpi(e.bal.Casual+e.bal.Sick+e.bal.Paid,"leave days left")+kpi(a.i||"—","checked in today")+kpi(my.filter(function(l){return l.status==="Pending"}).length,"requests pending")+kpi(e.prog+"%","goal progress")+'</div>'+
-'<div class="grid"><div class="card"><h3>Today</h3><p>'+(a.i?"Checked in at "+a.i+(a.o?", out at "+a.o:"."):"You haven’t checked in yet.")+'</p><button class="btn" id="ci">'+(!a.i?"Check in":(a.o?"Done for today":"Check out"))+'</button></div><div class="card"><h3>Announcements</h3>'+annList()+'</div></div>'}
-var pend=db.leaves.filter(function(l){return l.status==="Pending"}).length,pres=Object.keys(db.att).filter(function(k){return db.att[k].i}).length;
-return '<div class="grid">'+kpi(db.emps.length,"employees")+kpi(pres+"/"+db.emps.length,"present today")+kpi(pend,"leave requests pending")+kpi(db.cands.filter(function(c){return c.s<4}).length,"open candidates")+'</div>'+
-'<div class="grid"><div class="card"><h3>Headcount by department</h3>'+bars(depts(),4)+'</div><div class="card"><h3>Announcements</h3>'+annList()+'</div></div>'+
-(S.user.pages.indexOf("leaves")>-1&&pend?'<div class="card"><h3>Waiting for you</h3>'+leaveRows(db.leaves.filter(function(l){return l.status==="Pending"}),true)+'</div>':"")};
-AFTER.dash=function(){var c=$("#ci");if(c)c.onclick=function(){var a=db.att[S.user.id]=db.att[S.user.id]||{};if(!a.i){a.i=nowT();toast("Checked in")}else if(!a.o){a.o=nowT();toast("Checked out")}save();render()};decide()};
+var hh=new Date().getHours(),g=hh<12?"Good morning":hh<17?"Good afternoon":"Good evening",first=S.user.name.split(" ")[0],
+dt=new Date(TODAY).toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+function wel(sub,b){return '<div class="welcome"><div><h2>'+g+', '+esc(first)+'</h2><p>'+sub+'</p></div><div class="row">'+(b||"")+'</div></div>'}
+function go(p,t,c){return '<button class="btn'+(c||"")+'" data-go="'+p+'">'+t+'</button>'}
+if(isEmp()){var e=S.user,a=db.att[e.id]||{},my=db.leaves.filter(function(l){return l.emp===e.id}),mx={Casual:10,Sick:8,Paid:15};
+return wel(dt+" · "+esc(e.role)+", "+esc(e.dept),go("eleave","Apply for leave")+go("epay","View payslip"," g"))+
+'<div class="grid">'+kpi(e.bal.Casual+e.bal.Sick+e.bal.Paid,"leave days left","🌴","a")+kpi(a.i||"—","checked in today","⏱️","g")+kpi(my.filter(function(l){return l.status==="Pending"}).length,"requests pending","🗓️")+kpi(e.prog+"%","goal progress","🎯","a")+'</div>'+
+'<div class="grid"><div class="card"><h3>Today</h3><div class="big">'+(a.i?(a.o?"Day complete":"Working"):"Not checked in")+'</div><p>'+(a.i?"In at "+a.i+(a.o?", out at "+a.o:"."):"Start your day with a quick check in.")+'</p><button class="btn" id="ci">'+(!a.i?"Check in":(a.o?"Done for today":"Check out"))+'</button></div>'+
+'<div class="card"><h3>Leave balance</h3><div class="rings">'+Object.keys(e.bal).map(function(k){return '<div><div class="ring" style="--p:'+Math.min(100,Math.round(e.bal[k]/Math.max(e.bal[k],mx[k]||10)*100))+'"><b>'+e.bal[k]+'</b></div>'+k+'</div>'}).join("")+'</div></div>'+
+'<div class="card"><h3>My goal</h3><p>'+esc(e.goal)+'</p><div class="bar"><i style="width:'+e.prog+'%"></i></div><p style="color:var(--mute);font-size:13px">'+e.prog+'% complete · latest rating '+e.rating+' / 5</p></div></div>'+
+'<div class="card"><h3>Announcements</h3>'+annList()+'</div>'}
+var P=S.user.pages,has=function(p){return P.indexOf(p)>-1},
+pend=db.leaves.filter(function(l){return l.status==="Pending"}),
+pres=Object.keys(db.att).filter(function(k){return db.att[k].i}).length,n=db.emps.length,pct=n?Math.round(pres/n*100):0,
+open=db.cands.filter(function(c){return c.s<4}).length,
+avg=(db.emps.reduce(function(s,e){return s+e.rating},0)/(n||1)).toFixed(1),
+act=db.notifs.filter(function(x){return x.to==="hr"}).slice(0,5),dp=depts();
+return wel(dt+" · "+esc(S.user.role),(has("leaves")?go("leaves","Review leave ("+pend.length+")"):"")+(has("emps")?go("emps","Employees"," g"):has("rec")?go("rec","Open pipeline"," g"):""))+
+'<div class="grid">'+kpi(n,"employees","👥","a")+kpi(pres+"/"+n,"present today","✅","g")+kpi(pend.length,"leave requests pending","⏳",pend.length?"r":"")+kpi(open,"open candidates","🎯")+'</div>'+
+'<div class="grid">'+(has("att")?'<div class="card"><h3>Attendance today</h3><div class="row" style="gap:18px"><div class="donut" style="--p:'+pct+'"><b>'+pct+'%</b></div><div><p style="margin:0"><b>'+pres+'</b> present</p><p style="margin:0;color:var(--mute)">'+(n-pres)+' not in yet</p></div></div></div>':"")+
+'<div class="card"><h3>Headcount by department</h3>'+bars(dp,Math.max(1,Math.max.apply(null,dp.map(function(d){return d[1]}))))+'</div>'+
+(has("rec")||has("rep")?'<div class="card"><h3>Hiring pipeline</h3>'+bars(STAGES.map(function(s,i){return[s,db.cands.filter(function(c){return c.s===i}).length]}),Math.max(1,db.cands.length))+'</div>':"")+
+(has("perf")?'<div class="card"><h3>Performance</h3><div class="big">'+avg+' <small style="font-size:16px;color:var(--mute)">/ 5 average rating</small></div></div>':"")+'</div>'+
+'<div class="grid">'+(has("leaves")&&pend.length?'<div class="card" style="grid-column:1/-1"><h3>Waiting for you</h3>'+leaveRows(pend,true)+'</div>':"")+'<div class="card"><h3>Recent activity</h3><div class="act">'+(act.length?act.map(function(x){return '<p>'+esc(x.x)+'</p>'}).join(""):"<p>No activity yet.</p>")+'</div></div><div class="card"><h3>Announcements</h3>'+annList()+'</div></div>'};
+AFTER.dash=function(){document.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){S.page=b.dataset.go;history.replaceState(null,"","#"+S.page);render()}});var c=$("#ci");if(c)c.onclick=function(){var a=db.att[S.user.id]=db.att[S.user.id]||{};if(!a.i){a.i=nowT();toast("Checked in")}else if(!a.o){a.o=nowT();toast("Checked out")}save();render()};decide()};
 function depts(){var m={};db.emps.forEach(function(e){m[e.dept]=(m[e.dept]||0)+1});return Object.keys(m).map(function(k){return[k,m[k]]})}
 
 V.eatt=function(){var a=db.att[S.user.id]||{},rows="";
