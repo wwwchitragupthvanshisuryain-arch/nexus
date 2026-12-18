@@ -1,7 +1,7 @@
 var $=function(s){return document.querySelector(s)};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 var TODAY="2026-12-17";
-var LOGO='<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#c8f31d"/><path d="M14 35V13l20 22V13" fill="none" stroke="#0b0b0b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var LOGO='<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><rect width="48" height="48" rx="12" fill="url(#lg)"/><path d="M14 35V13l20 22V13" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 var ICON={dash:"📊",emps:"👥",leaves:"🗓️",att:"⏱️",perf:"⭐",rec:"🎯",pay:"💰",ann:"📣",rep:"📈",eatt:"⏱️",eleave:"🗓️",epay:"💰",eprof:"👤",help:"❓"};
 var db={
 emps:[
@@ -65,7 +65,7 @@ $("#out").onclick=function(){S.user=null;try{sessionStorage.removeItem("hrn_s")}
 $("#bell").onclick=function(){S.np=!S.np;render()};
 if($("#mr"))$("#mr").onclick=function(){mine.forEach(function(n){n.r=1});save();render()};
 if($("#rs"))$("#rs").onclick=function(){if(confirm("Reset all demo data to its starting state?")){var id=S.user.id;db=JSON.parse(DB0);save();S.user=db.hr.filter(function(h){return h.id===id})[0];S.np=false;toast("Demo data reset");render()}};
-$("#th").onclick=function(){var r=document.documentElement,d=r.dataset.theme==="dark"||(!r.dataset.theme&&matchMedia("(prefers-color-scheme:dark)").matches);r.dataset.theme=d?"light":"dark";try{localStorage.setItem("hrn_t",r.dataset.theme)}catch(e){}};
+$("#th").onclick=function(){var r=document.documentElement,d=r.dataset.theme!=="light";r.dataset.theme=d?"light":"dark";try{localStorage.setItem("hrn_t",r.dataset.theme)}catch(e){}};
 var v=V[S.page];$("#view").innerHTML=v();if(AFTER[S.page])AFTER[S.page]()}
 
 function kpi(n,l,ic,t){return '<div class="card kpi">'+(ic?'<i class="kic '+(t||"")+'">'+ic+'</i>':"")+'<b>'+n+'</b><span>'+l+'</span></div>'}
